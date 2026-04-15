@@ -1,0 +1,303 @@
+### Base URL
+# @baseUrl = http://localhost:3000/api/v1
+
+
+# ===========================================================
+# ESPECIALIDADES
+# ===========================================================
+
+### Crear especialidad
+POST {{baseUrl}}/especialidades
+Content-Type: application/json
+
+{
+  "nombre": "Cardiología",
+  "descripcion": "Diagnóstico y tratamiento de enfermedades del corazón",
+  "activo": true
+}
+
+###
+
+### Crear segunda especialidad
+POST {{baseUrl}}/especialidades
+Content-Type: application/json
+
+{
+  "nombre": "Medicina General",
+  "descripcion": "Atención médica integral para todas las edades"
+}
+
+###
+
+### Listar especialidades (con paginación)
+GET {{baseUrl}}/especialidades?page=1&limit=10
+
+###
+
+### Obtener especialidad por ID
+GET {{baseUrl}}/especialidades/{{especialidadId}}
+
+###
+
+### Actualizar especialidad
+PATCH {{baseUrl}}/especialidades/{{especialidadId}}
+Content-Type: application/json
+
+{
+  "descripcion": "Diagnóstico, tratamiento y prevención de enfermedades cardiovasculares"
+}
+
+###
+
+### Eliminar especialidad
+DELETE {{baseUrl}}/especialidades/{{especialidadId}}
+
+
+# ===========================================================
+# SEDES
+# ===========================================================
+
+###
+
+### Crear sede
+POST {{baseUrl}}/sedes
+Content-Type: application/json
+
+{
+  "nombre": "Clínica Central",
+  "direccion": "Calle 100 # 15-30",
+  "ciudad": "Bogotá",
+  "telefono": "6017654321",
+  "activo": true
+}
+
+###
+
+### Crear segunda sede
+POST {{baseUrl}}/sedes
+Content-Type: application/json
+
+{
+  "nombre": "Clínica Norte",
+  "direccion": "Av. Suba # 115-20",
+  "ciudad": "Bogotá",
+  "telefono": "6018765432"
+}
+
+###
+
+### Listar sedes
+GET {{baseUrl}}/sedes?page=1&limit=10
+
+###
+
+### Obtener sede por ID
+GET {{baseUrl}}/sedes/{{sedeId}}
+
+###
+
+### Actualizar sede
+PATCH {{baseUrl}}/sedes/{{sedeId}}
+Content-Type: application/json
+
+{
+  "telefono": "6019876543"
+}
+
+###
+
+### Eliminar sede
+DELETE {{baseUrl}}/sedes/{{sedeId}}
+
+
+# ===========================================================
+# MEDICOS
+# ===========================================================
+
+###
+
+### Crear médico
+POST {{baseUrl}}/medicos
+Content-Type: application/json
+
+{
+  "nombre": "Juan",
+  "apellido": "Pérez",
+  "email": "juan.perez@clinica.com",
+  "telefono": "3001234567",
+  "registroMedico": "RM-COL-12345",
+  "especialidadId": "{{especialidadId}}",
+  "sedeId": "{{sedeId}}",
+  "activo": true
+}
+
+###
+
+### Listar médicos
+GET {{baseUrl}}/medicos?page=1&limit=10
+
+###
+
+### Obtener médico por ID
+GET {{baseUrl}}/medicos/{{medicoId}}
+
+###
+
+### Actualizar médico
+PATCH {{baseUrl}}/medicos/{{medicoId}}
+Content-Type: application/json
+
+{
+  "telefono": "3009876543"
+}
+
+###
+
+### Desactivar médico
+PATCH {{baseUrl}}/medicos/{{medicoId}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+###
+
+### Eliminar médico
+DELETE {{baseUrl}}/medicos/{{medicoId}}
+
+
+# ===========================================================
+# CITAS
+# ===========================================================
+
+###
+
+### Crear cita (happy path)
+POST {{baseUrl}}/citas
+Content-Type: application/json
+
+{
+  "pacienteNombre": "María García López",
+  "pacienteDocumento": "1020304050",
+  "pacienteTelefono": "3115556677",
+  "fecha": "2026-05-20",
+  "horaInicio": "09:00",
+  "horaFin": "09:30",
+  "medicoId": "{{medicoId}}",
+  "especialidadId": "{{especialidadId}}",
+  "sedeId": "{{sedeId}}",
+  "notas": "Primera consulta, paciente hipertenso"
+}
+
+###
+
+### Crear cita — error: fecha pasada (400)
+POST {{baseUrl}}/citas
+Content-Type: application/json
+
+{
+  "pacienteNombre": "Carlos Ruiz",
+  "pacienteDocumento": "987654321",
+  "pacienteTelefono": "3224445566",
+  "fecha": "2020-01-01",
+  "horaInicio": "10:00",
+  "horaFin": "10:30",
+  "medicoId": "{{medicoId}}",
+  "especialidadId": "{{especialidadId}}",
+  "sedeId": "{{sedeId}}"
+}
+
+###
+
+### Crear cita — error: solapamiento de horario (400)
+POST {{baseUrl}}/citas
+Content-Type: application/json
+
+{
+  "pacienteNombre": "Ana Martínez",
+  "pacienteDocumento": "112233445",
+  "pacienteTelefono": "3001122334",
+  "fecha": "2026-05-20",
+  "horaInicio": "09:15",
+  "horaFin": "09:45",
+  "medicoId": "{{medicoId}}",
+  "especialidadId": "{{especialidadId}}",
+  "sedeId": "{{sedeId}}"
+}
+
+###
+
+### Listar citas (paginadas)
+GET {{baseUrl}}/citas?page=1&limit=10
+
+###
+
+### Obtener cita por ID
+GET {{baseUrl}}/citas/{{citaId}}
+
+###
+
+### Actualizar estado de cita a COMPLETADA
+PATCH {{baseUrl}}/citas/{{citaId}}
+Content-Type: application/json
+
+{
+  "estado": "COMPLETADA"
+}
+
+###
+
+### Actualizar estado de cita a CANCELADA
+PATCH {{baseUrl}}/citas/{{citaId}}
+Content-Type: application/json
+
+{
+  "estado": "CANCELADA"
+}
+
+###
+
+### Actualizar notas de cita
+PATCH {{baseUrl}}/citas/{{citaId}}
+Content-Type: application/json
+
+{
+  "notas": "Paciente refiere mejoría. Se agenda control en 30 días."
+}
+
+###
+
+### Eliminar cita
+DELETE {{baseUrl}}/citas/{{citaId}}
+
+
+# ===========================================================
+# EJEMPLOS DE ERRORES DE VALIDACIÓN
+# ===========================================================
+
+###
+
+### Error: email inválido al crear médico (400)
+POST {{baseUrl}}/medicos
+Content-Type: application/json
+
+{
+  "nombre": "Test",
+  "apellido": "User",
+  "email": "no-es-un-email",
+  "telefono": "3001234567",
+  "registroMedico": "RM-COL-99999",
+  "especialidadId": "{{especialidadId}}",
+  "sedeId": "{{sedeId}}"
+}
+
+###
+
+### Error: UUID inválido (400)
+GET {{baseUrl}}/medicos/no-es-un-uuid
+
+###
+
+### Error: recurso no encontrado (404)
+GET {{baseUrl}}/medicos/00000000-0000-0000-0000-000000000000

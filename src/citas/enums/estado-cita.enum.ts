@@ -1,0 +1,5 @@
+export enum EstadoCita {
+  AGENDADA = 'AGENDADA',
+  CANCELADA = 'CANCELADA',
+  COMPLETADA = 'COMPLETADA',
+}
